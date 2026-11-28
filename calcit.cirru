@@ -123,7 +123,7 @@
             :features :io
         'make-regex $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn make-regex (pattern)
-            unsafe-coerce (new js/RegExp pattern) RegexHost
+            js-cast (new js/RegExp pattern) RegexHost
           :examples $ []
           :schema $ quote $ Fn String (-> RegexHost) (:features :js-ffi)
         'mark-vowel $ %{} 'CodeEntry (:doc |)
