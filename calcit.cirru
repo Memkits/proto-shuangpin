@@ -10,23 +10,6 @@
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'RegexHost $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftrait RegexHost
-          :examples $ []
-          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-          :schema $ quote Trait
-        'StringHost $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ deftrait StringHost
-            .replace3 $ Fn app.comp.container/StringHost app.comp.container/RegexHost
-              Fn String String String String Number String $ -> String
-              -> String
-            .replace2 $ Fn app.comp.container/StringHost app.comp.container/RegexHost
-              Fn String String String Number String $ -> String
-              -> String
-          :examples $ []
-          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:replace2 |replace) (:replace3 |replace)
-          :schema $ quote Trait
         'comp-container $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
@@ -121,11 +104,6 @@
             Fn KeyboardInput $ -> Op
             -> respo.schema/Component
             :features :io
-        'make-regex $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn make-regex (pattern)
-            js-cast (new js/RegExp pattern) RegexHost
-          :examples $ []
-          :schema $ quote $ Fn String (-> RegexHost) (:features :js-ffi)
         'mark-vowel $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn mark-vowel (vowel tone)
             let
@@ -186,17 +164,39 @@
         'markup-tone $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn markup-tone (x)
             let
-                x1 $ .replace3 (unsafe-coerce x StringHost) (make-regex "|([aoeiuü])(ng?)([→↗↺↘])$")
-                  fn (_match b b2 c _offset _input)
-                    str (mark-vowel b c) b2
-                x2 $ .replace3 (unsafe-coerce x1 StringHost) (make-regex "|([aoeiuü])([aoeiuü])([→↗↺↘])$")
-                  fn (_match b b2 c _offset _input)
-                    str (mark-vowel b c) b2
-                x3 $ .replace2 (unsafe-coerce x2 StringHost) (make-regex "|([aoeiuü])r([→↗↺↘])$")
-                  fn (_match b c _offset _input)
-                    str (mark-vowel b c) |r
-              .replace2 (unsafe-coerce x3 StringHost) (make-regex "|([aoeiuü])([→↗↺↘])$")
-                fn (_match b c _offset _input) (mark-vowel b c)
+                group-at $ fn (groups idx)
+                  hint-fn $ Fn
+                    List $ Option String
+                    , Number $ -> String
+                  match (nth groups idx)
+                    (:some opt)
+                      match opt
+                        (:some val) val
+                        (:none) (raise |Missing-capture-group)
+                    (:none) (raise |Missing-capture-group)
+                replace-3 $ fn (text pattern)
+                  hint-fn $ Fn String String (-> String) (:features :io :js-ffi)
+                  js-shared/regex-replace-with text (js-shared/regex-create pattern None)
+                    fn (m)
+                      let
+                          gs $ :groups m
+                          b $ group-at gs 0
+                          b2 $ group-at gs 1
+                          c $ group-at gs 2
+                        str (mark-vowel b c) b2
+                replace-2 $ fn (text pattern suffix)
+                  hint-fn $ Fn String String String (-> String) (:features :io :js-ffi)
+                  js-shared/regex-replace-with text (js-shared/regex-create pattern None)
+                    fn (m)
+                      let
+                          gs $ :groups m
+                          b $ group-at gs 0
+                          c $ group-at gs 1
+                        str (mark-vowel b c) suffix
+                x1 $ replace-3 x "|([aoeiuü])(ng?)([→↗↺↘])$"
+                x2 $ replace-3 x1 "|([aoeiuü])([aoeiuü])([→↗↺↘])$"
+                x3 $ replace-2 x2 "|([aoeiuü])r([→↗↺↘])$" |r
+              replace-2 x3 "|([aoeiuü])([→↗↺↘])$" |
           :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :io :js-ffi)
         'request-fullscreen! $ %{} 'CodeEntry (:doc |)
@@ -224,6 +224,7 @@
             app.config :refer $ dev? initial-keyboard vowel-keyboard tone-keyboard
             app.schema :refer $ Op KeyboardInput
             js-ffi.browser :as browser
+            js-ffi.shared :as js-shared
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry (:doc |)
