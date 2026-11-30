@@ -10,9 +10,9 @@ Demo http://r.tiye.me/Memkits/shuangpin/ .
 
 _TODO_
 
-### Calcit 0.52.0
+### Calcit 0.53.0
 
-配对安装正式 Calcit 与 `@calcit/procs` 0.52.0，以及 Reel 0.11.15、UI 0.16.10、Respo 0.20.4、JS-FFI 0.2.30 和传递 Router 0.12.22，再安装模块、构建并刷新。
+配对安装正式 Calcit 与 `@calcit/procs` 0.53.0，以及 Reel 0.11.16、UI 0.16.11、Respo 0.20.5、JS-FFI 0.2.31 和传递 Router 0.12.23，再安装模块、构建并刷新。
 键盘操作使用 `InputState | KeyboardState`，内部派发以 `Op | reel.typed/Control` 区分应用操作和回放控制。Reel 的面板和快捷键通过显式回调接收 `Control`。键盘布局、声调算法及存档格式沿用。
 
 ### 此前使用者影响：正式 Calcit 0.31.0
@@ -52,9 +52,10 @@ all-defs 与完整 strict 通过。项目没有附着测试，不把空选择当
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use paired Calcit/procs 0.52.0, Node 24 / Yarn 4.18.0 / Vite 8.3.3,
+Use paired Calcit/procs 0.53.0, Node 24 / Yarn 4.18.0 / Vite 8.3.3,
 `caps --ci --strict`, `yarn install --immutable`,
-`yarn build`, and `node --test tests/*.test.mjs`. Only `calcit.cirru` and
+`yarn build`, `calcit --reload-fn respo.render.html/make-string js`, and
+`node --test tests/*.test.mjs`. Only `calcit.cirru` and
 `deps.cirru` are canonical; CI rejects retired `compact.cirru` / `package.cirru`.
 Public upload verification uses cos-upload-action's built-in verify settings,
 with no extra CDN checker. The original server
