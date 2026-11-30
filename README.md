@@ -12,7 +12,7 @@ _TODO_
 
 ### Calcit 0.52.0
 
-配对安装正式 Calcit 与 `@calcit/procs` 0.52.0，以及 Reel 0.11.14、UI 0.16.9、Respo 0.20.3、JS-FFI 0.2.29 和传递 Router 0.12.21，再安装模块、构建并刷新。
+配对安装正式 Calcit 与 `@calcit/procs` 0.52.0，以及 Reel 0.11.15、UI 0.16.10、Respo 0.20.4、JS-FFI 0.2.30 和传递 Router 0.12.22，再安装模块、构建并刷新。
 键盘操作使用 `InputState | KeyboardState`，内部派发以 `Op | reel.typed/Control` 区分应用操作和回放控制。Reel 的面板和快捷键通过显式回调接收 `Control`。键盘布局、声调算法及存档格式沿用。
 
 ### 此前使用者影响：正式 Calcit 0.31.0
