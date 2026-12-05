@@ -10,9 +10,9 @@ Demo http://r.tiye.me/Memkits/shuangpin/ .
 
 _TODO_
 
-### Calcit 0.58.2
+### Calcit 0.60.1
 
-配对安装正式 Calcit 与 `@calcit/procs` 0.58.2，以及 Reel 0.11.17、UI 0.16.12、Respo 0.20.7、JS-FFI 0.2.34 和传递 Router 0.12.24，再安装模块、构建并刷新。
+配对安装正式 Calcit 与 `@calcit/procs` 0.60.1，以及 Reel 0.11.17、UI 0.16.12、Respo 0.20.7、JS-FFI 0.2.34 和传递 Router 0.12.24，再安装模块、构建并刷新。
 键盘操作使用 `InputState | KeyboardState`，内部派发以 `Op | reel.typed/Control` 区分应用操作和回放控制。Reel 的面板和快捷键通过显式回调接收 `Control`。键盘布局、声调算法及存档格式沿用。
 
 ### 此前使用者影响：正式 Calcit 0.31.0
@@ -52,7 +52,7 @@ all-defs 与完整 strict 通过。项目没有附着测试，不把空选择当
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-Use paired Calcit/procs 0.53.0, Node 24 / Yarn 4.18.0 / Vite 8.3.3,
+Use paired Calcit/procs 0.60.1, Node 24 / Yarn 4.18.0 / Vite 8.3.3,
 `caps --ci --strict`, `yarn install --immutable`,
 `yarn build`, `calcit --reload-fn respo.render.html/make-string js`, and
 `node --test tests/*.test.mjs`. Only `calcit.cirru` and
