@@ -76,6 +76,10 @@
                           respo.core/keyed-element j $ div
                             {} (:class-name |keystroke) (:style style-keystroke)
                               :on-click $ fn (e d!)
+                                hint-fn $ Fn respo.schema/RespoEvent
+                                  Fn Op (-> Unit) (:features :io :state)
+                                  -> Unit
+                                  :features :io :state
                                 when (not= key |.)
                                   let
                                       chunk $ conj buffer key
@@ -92,6 +96,10 @@
                         respo.core/keyed-element idx $ div
                           {} (:style style-keystroke)
                             :on-click $ fn (e d!)
+                              hint-fn $ Fn respo.schema/RespoEvent
+                                Fn Op (-> Unit) (:features :io :state)
+                                -> Unit
+                                :features :io :state :js-ffi
                               match key
                                 "|⌫" $ if (empty? buffer)
                                   d! $ on-input $ KeyboardInput :backspace
