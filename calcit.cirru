@@ -299,7 +299,10 @@
                 get config/site :storage-key
                 , .unwrap
               (:some raw)
-                dispatch! $ app.schema/Op :hydrate-storage $ app.schema/decode-store (parse-cirru-edn raw)
+                match (try-parse-cirru-edn-as raw app.schema/Store)
+                  (:ok store)
+                    dispatch! $ app.schema/Op :hydrate-storage store
+                  (:err _) &unit
               (:none) &unit
             render-app!
             add-watch! *reel :changes $ fn (reel prev) (render-app!)
@@ -332,8 +335,12 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-ok! |ok~ |Ok
+              let
+                  hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
+                hud-err! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -405,7 +412,7 @@
           :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map Tag StateValue
+            :states $ Map respo.schema/CoordKey StateValue
           :examples $ []
           :schema $ quote StructDef
         'decode-store $ %{} 'CodeEntry (:doc |)
@@ -423,20 +430,33 @@
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
-      :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+      :defs $ {}
+        'update-state-map $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn update-state-map (states cursor new-data)
+            match (.first cursor)
+              (:none) (.assoc states :data new-data)
+              (:some key)
+                let
+                    child $ match (.get states key)
+                      (:some existing)
+                        match existing
+                          (Map m) m
+                          _ $ {}
+                      (:none) ({})
+                  .assoc states key $ update-state-map child (.rest cursor) new-data
+          :examples $ []
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) (List respo.schema/CoordKey) app.schema/StateValue
+            -> $ Map respo.schema/CoordKey app.schema/StateValue
+        'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:hydrate-storage data) data
               (:edit-state cursor data)
-                assoc store :states $ decode-map-as
-                  assoc-in (:states store) (conj cursor :data)
-                    match data
-                      (app.schema/InputState input)
-                        {} $ :inputs $ :inputs input
-                      (app.schema/KeyboardState keyboard)
-                        {} $ :buffer $ :buffer keyboard
-                  Map Tag app.schema/StateValue
+                assoc store :states $ update-state-map (:states store) cursor $ match data
+                  (app.schema/InputState input)
+                    {} $ :inputs $ :inputs input
+                  (app.schema/KeyboardState keyboard)
+                    {} $ :buffer $ :buffer keyboard
           :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
       :ns $ %{} 'NsEntry (:doc |)
