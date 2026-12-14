@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { registerHooks } from "node:module";
-import * as c from "../js-out/calcit.core.mjs";
+import * as rt from "../js-out/$runtime.mjs";
 import { decode_store, store } from "../js-out/app.schema.mjs";
 const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
 const element = { fixture: "actual mount target" };
@@ -43,7 +43,7 @@ test("actual persistence saves a Store that can be restored without decoding Str
     main.persist_storage_$x_();
     assert.equal(writes.length, 1);
     assert.equal(writes[0][0], "proto-shuangpin");
-    assert.ok(c._$e_(decode_store(c.parse_cirru_edn(writes[0][1])), store));
+    assert.ok(rt.$eq(decode_store(rt.$parseCirruEdnRaw(writes[0][1])), store));
   } finally {
     globalThis.window = previousWindow;
     if (storageDescriptor) Object.defineProperty(globalThis, "localStorage", storageDescriptor);
