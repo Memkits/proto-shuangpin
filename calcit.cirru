@@ -51,7 +51,7 @@
                   , None
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State Op app.schema/Store)
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-keyboard $ %{} 'CodeEntry (:doc |)
@@ -76,7 +76,7 @@
                           respo.core/keyed-element j $ div
                             {} (:class-name |keystroke) (:style style-keystroke)
                               :on-click $ fn (e d!)
-                                hint-fn $ Fn respo.schema/RespoEvent
+                                fn-type $ Fn respo.schema/RespoEvent
                                   Fn Op (-> Unit) (:features :io :state)
                                   -> Unit
                                   :features :io :state
@@ -96,7 +96,7 @@
                         respo.core/keyed-element idx $ div
                           {} (:style style-keystroke)
                             :on-click $ fn (e d!)
-                              hint-fn $ Fn respo.schema/RespoEvent
+                              fn-type $ Fn respo.schema/RespoEvent
                                 Fn Op (-> Unit) (:features :io :state)
                                 -> Unit
                                 :features :io :state :js-ffi
@@ -173,7 +173,7 @@
           :code $ quote $ defn markup-tone (x)
             let
                 group-at $ fn (groups idx)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     List $ Option String
                     , Number $ -> String
                   match (nth groups idx)
@@ -183,7 +183,7 @@
                         (:none) (raise |Missing-capture-group)
                     (:none) (raise |Missing-capture-group)
                 replace-3 $ fn (text pattern)
-                  hint-fn $ Fn String String (-> String) (:features :io :js-ffi)
+                  fn-type $ Fn String String (-> String) (:features :io :js-ffi)
                   js-shared/regex-replace-with text (js-shared/regex-create pattern None)
                     fn (m)
                       let
@@ -193,7 +193,7 @@
                           c $ group-at gs 2
                         str (mark-vowel b c) b2
                 replace-2 $ fn (text pattern suffix)
-                  hint-fn $ Fn String String String (-> String) (:features :io :js-ffi)
+                  fn-type $ Fn String String String (-> String) (:features :io :js-ffi)
                   js-shared/regex-replace-with text (js-shared/regex-create pattern None)
                     fn (m)
                       let
@@ -288,9 +288,10 @@
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!) (host/now-ms)
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
@@ -305,7 +306,6 @@
                   (:err _) &unit
               (:none) &unit
             render-app!
-            add-watch! *reel :changes $ fn (reel prev) (render-app!)
             listen-devtools! |k on-control!
             add-event-listener! |beforeunload $ fn (_) (persist-storage!)
             repeat! 60 persist-storage!
@@ -321,7 +321,7 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control) (dispatch-resolved! control)
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             storage-set!
@@ -332,9 +332,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel app.schema/store
+                render-app!
                 let
                     hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-ok! |ok~ |Ok
@@ -416,12 +416,9 @@
           :examples $ []
           :schema $ quote StructDef
         'decode-store $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn decode-store (raw)
-            decode-map-as
-              {} $ :states $ .unwrap (get raw :states)
-              , Store
+          :code $ quote $ defn decode-store (raw) (decode-map-as raw Store)
           :examples $ []
-          :schema $ quote $ Fn Input (-> Store) (:generics Input)
+          :schema $ quote $ Fn EdnValue (-> Store)
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states $ {} $ :cursor ([])
