@@ -6,6 +6,8 @@ Proto Shuangpin
 
 Demo http://r.tiye.me/Memkits/shuangpin/ .
 
+Source: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/proto-shuangpin" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>
+
 ### Usages
 
 _TODO_

@@ -3,14 +3,13 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
@@ -49,12 +48,11 @@
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State Op app.schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
-        'comp-keyboard $ %{} 'CodeEntry (:doc |)
+        'comp-keyboard $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-keyboard (cursor state on-input)
             let
                 buffer $ :buffer state
@@ -107,12 +105,11 @@
                                 "|⚁" $ request-fullscreen!
                                 _ $ println |TODO
                           <> key
-          :examples $ []
           :schema $ quote $ Fn (List respo.schema/CoordKey) app.schema/KeyboardState
             Fn KeyboardInput $ -> Op
             -> respo.schema/Component
             :features :io
-        'mark-vowel $ %{} 'CodeEntry (:doc |)
+        'mark-vowel $ %{} 'CodeEntry
           :code $ quote $ defn mark-vowel (vowel tone)
             let
                 x $ [] vowel tone
@@ -167,9 +164,8 @@
                 (= x ([] "|ü" "|↘"))
                   , "|ǜ"
                 true $ str vowel tone
-          :examples $ []
           :schema $ quote $ Fn String String (-> String) (:features :io)
-        'markup-tone $ %{} 'CodeEntry (:doc |)
+        'markup-tone $ %{} 'CodeEntry
           :code $ quote $ defn markup-tone (x)
             let
                 group-at $ fn (groups idx)
@@ -205,14 +201,12 @@
                 x2 $ replace-3 x1 "|([aoeiuü])([aoeiuü])([→↗↺↘])$"
                 x3 $ replace-2 x2 "|([aoeiuü])r([→↗↺↘])$" |r
               replace-2 x3 "|([aoeiuü])([→↗↺↘])$" |
-          :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :io :js-ffi)
-        'request-fullscreen! $ %{} 'CodeEntry (:doc |)
+        'request-fullscreen! $ %{} 'CodeEntry
           :code $ quote $ defn request-fullscreen! ()
             browser/element-request-fullscreen! $ .unwrap $ browser/document-body
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
-        'style-keystroke $ %{} 'CodeEntry (:doc |)
+        'style-keystroke $ %{} 'CodeEntry
           :code $ quote $ def style-keystroke
             .merge ui/center $ {} (:width |60px) (:height |60px)
               :border $ str "|1px solid " $ hsl 0 0 90
@@ -220,69 +214,60 @@
               :cursor |pointer
               :user-select |none
               :font-size |20px
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require (respo-ui.core :as ui)
-            respo-ui.core :refer $ hsl
-            respo.core :refer $ defcomp defeffect <> >> div button textarea span input state-cursor pick-state
-            respo.comp.space :refer $ =<
-            reel.comp.reel :refer $ comp-typed-reel
-            app.config :refer $ dev? initial-keyboard vowel-keyboard tone-keyboard
-            app.schema :refer $ Op KeyboardInput
-            js-ffi.browser :as browser
-            js-ffi.shared :as js-shared
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require (respo-ui.core :as ui)
+          respo-ui.core :refer $ hsl
+          respo.core :refer $ defcomp defeffect <> >> div button textarea span input state-cursor pick-state
+          respo.comp.space :refer $ =<
+          reel.comp.reel :refer $ comp-typed-reel
+          app.config :refer $ dev? initial-keyboard vowel-keyboard tone-keyboard
+          app.schema :refer $ Op KeyboardInput
+          js-ffi.browser :as browser
+          js-ffi.shared :as js-shared
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'initial-keyboard $ %{} 'CodeEntry (:doc |)
+        'initial-keyboard $ %{} 'CodeEntry
           :code $ quote $ def initial-keyboard
             []
               [] |b |p |m |f |d |t |n |l
               [] |g |k |h |j |q |x |. |.
               [] |zh |ch |sh |r |z |c |s |.
               [] |y |w |. |. |. |. |. |.
-          :examples $ []
           :schema $ quote $ List (List String)
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} $ :storage-key |proto-shuangpin
-          :examples $ []
           :schema $ quote $ Map Tag String
-        'tone-keyboard $ %{} 'CodeEntry (:doc |)
+        'tone-keyboard $ %{} 'CodeEntry
           :code $ quote $ def tone-keyboard
             [] $ [] |. |. "|→" "|↗" "|↺" "|↘" |. |.
-          :examples $ []
           :schema $ quote $ List (List String)
-        'vowel-keyboard $ %{} 'CodeEntry (:doc |)
+        'vowel-keyboard $ %{} 'CodeEntry
           :code $ quote $ def vowel-keyboard
             []
               [] |a |o |e |i |u "|ü" |uan |ian
               [] |ai |ei |ui |ao |ou |iu |uo |uai
               [] |an |en |in |un "|ün" |ie "|üe" |er
               [] |ang |eng |ing |ong |iang |uang |iong |ua
-          :examples $ []
           :schema $ quote $ List (List String)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel app.schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State app.schema/Op app.schema/Store)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ println |Dispatch: op
             dispatch-resolved! op
-          :examples $ []
           :schema $ quote $ Fn app.schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'dispatch-resolved! $ %{} 'CodeEntry (:doc |)
+        'dispatch-resolved! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-resolved! (op)
             reset! *reel $ match op
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
@@ -290,9 +275,8 @@
                 typed/record-op updater @*reel action (generate-id!) (host/now-ms)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn app.schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             match
@@ -311,25 +295,21 @@
             repeat! 60 persist-storage!
             println "|App started."
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target
             .unwrap $ dom/query-selector |.app
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (dispatch-resolved! control)
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             storage-set!
               .unwrap $ get config/site :storage-key
               format-cirru-edn $ :store @*reel
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -342,93 +322,79 @@
                   hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
                 hud-err! |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! mount-target
               fn () $ comp-container @*reel on-control!
               , dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'repeat! $ %{} 'CodeEntry (:doc |)
+        'repeat! $ %{} 'CodeEntry
           :code $ quote $ defn repeat! (duration cb)
             set-interval! cb $ * 1000 duration
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number
             Fn (-> Unit) (:features :state)
             -> Unit
             :features :js-ffi :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            reel.util :refer $ listen-devtools!
-            reel.typed :as typed
-            app.schema :as app.schema
-            js-ffi.shared :as host
-            respo.ffi.browser :as dom
-            app.config :as config
-            |./calcit.build-errors.mjs :default build-errors
-            |bottom-tip :default hud!
-            js-ffi.browser :refer $ add-event-listener! set-interval! storage-get storage-set!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          reel.util :refer $ listen-devtools!
+          reel.typed :as typed
+          app.schema :as app.schema
+          js-ffi.shared :as host
+          respo.ffi.browser :as dom
+          app.config :as config
+          |./calcit.build-errors.mjs :default build-errors
+          |bottom-tip :default hud!
+          js-ffi.browser :refer $ add-event-listener! set-interval! storage-get storage-set!
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'InputState $ %{} 'CodeEntry (:doc |)
+        'InputState $ %{} 'CodeEntry
           :code $ quote $ defstruct InputState
             :inputs $ List String
-          :examples $ []
           :schema $ quote StructDef
-        'KeyboardInput $ %{} 'CodeEntry (:doc |)
+        'KeyboardInput $ %{} 'CodeEntry
           :code $ quote $ defenum KeyboardInput
             :append $ List String
             :backspace
-          :examples $ []
           :schema $ quote EnumDef
-        'KeyboardState $ %{} 'CodeEntry (:doc |)
+        'KeyboardState $ %{} 'CodeEntry
           :code $ quote $ defstruct KeyboardState
             :buffer $ List String
-          :examples $ []
           :schema $ quote StructDef
-        'LocalState $ %{} 'CodeEntry (:doc |)
+        'LocalState $ %{} 'CodeEntry
           :code $ quote $ defunion LocalState InputState KeyboardState
-          :examples $ []
           :schema $ quote UnionDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op (:hydrate-storage app.schema/Store)
             :edit-state (List respo.schema/CoordKey) app.schema/LocalState
-          :examples $ []
           :schema $ quote EnumDef
-        'ResolvedOp $ %{} 'CodeEntry (:doc |)
+        'ResolvedOp $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedOp Op reel.typed/Control
-          :examples $ []
           :schema $ quote UnionDef
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue (List respo.schema/CoordKey) (Map respo.schema/CoordKey StateValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :states $ Map respo.schema/CoordKey StateValue
-          :examples $ []
           :schema $ quote StructDef
-        'decode-store $ %{} 'CodeEntry (:doc |)
+        'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (raw) (decode-map-as raw Store)
-          :examples $ []
           :schema $ quote $ Fn EdnValue (-> Store)
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :states $ {} $ :cursor ([])
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'update-state-map $ %{} 'CodeEntry (:doc |)
+        'update-state-map $ %{} 'CodeEntry
           :code $ quote $ defn update-state-map (states cursor new-data)
             match (.first cursor)
               (:none) (.assoc states :data new-data)
@@ -441,10 +407,9 @@
                           _ $ {}
                       (:none) ({})
                   .assoc states key $ update-state-map child (.rest cursor) new-data
-          :examples $ []
           :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/StateValue) (List respo.schema/CoordKey) app.schema/StateValue
             -> $ Map respo.schema/CoordKey app.schema/StateValue
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:hydrate-storage data) data
@@ -454,7 +419,6 @@
                     {} $ :inputs $ :inputs input
                   (app.schema/KeyboardState keyboard)
                     {} $ :buffer $ :buffer keyboard
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
