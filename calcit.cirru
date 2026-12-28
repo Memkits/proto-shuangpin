@@ -14,14 +14,11 @@
             let
                 store $ :store reel
                 states store.:states
-                cursor $ decode-map-as
-                  .unwrap-or (get states :cursor) ([])
-                  List respo.schema/CoordKey
-                state $ decode-map-as
-                  .unwrap-or (get states :data)
-                    {} $ :inputs $ []
-                  , app.schema/InputState
-                inputs $ :inputs state
+                input-slot $ use-state states app.schema/InputState $ app.schema/InputState :inputs ([])
+                inputs $ :inputs $ .get input-slot
+                keyboard-states $ bind-states-value-op (>> states :keyboard)
+                  fn (cursor next-state)
+                    Op :edit-state cursor $ decode-map-as next-state $ quote app.schema/KeyboardState
               div
                 {} $ :style $ .merge ui/global ui/fullscreen ui/column
                 div
@@ -35,16 +32,14 @@
                 div
                   {} $ :style $ .merge ui/row-center
                     {} $ :padding |16px
-                  let
-                      keyboard-states $ >> states :keyboard
-                      keyboard-cursor $ state-cursor keyboard-states
-                      keyboard-state $ pick-state keyboard-states app.schema/KeyboardState $ app.schema/KeyboardState :buffer ([])
-                    comp-keyboard keyboard-cursor keyboard-state $ fn (input-action)
-                      match input-action
-                        (:append chunk)
-                          Op :edit-state cursor $ app.schema/InputState :inputs $ conj inputs (join-string chunk |)
-                        (:backspace)
-                          Op :edit-state cursor $ app.schema/InputState :inputs $ butlast inputs
+                  comp-keyboard keyboard-states $ fn (input-action)
+                    match input-action
+                      (:append chunk)
+                        Op :edit-state (.cursor input-slot)
+                          app.schema/InputState :inputs $ conj inputs $ join-string chunk |
+                      (:backspace)
+                        Op :edit-state (.cursor input-slot)
+                          app.schema/InputState :inputs $ butlast inputs
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
                   , None
@@ -53,9 +48,10 @@
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-keyboard $ %{} 'CodeEntry
-          :code $ quote $ defcomp comp-keyboard (cursor state on-input)
+          :code $ quote $ defcomp comp-keyboard (states on-input)
             let
-                buffer $ :buffer state
+                keyboard-slot $ use-state states app.schema/KeyboardState $ app.schema/KeyboardState :buffer ([])
+                buffer $ :buffer $ .get keyboard-slot
                 keyboard $ match (.len buffer) (0 initial-keyboard) (1 vowel-keyboard) (2 tone-keyboard)
                   _ $ []
               div
@@ -85,8 +81,8 @@
                                       >= (.len chunk) 3
                                       do
                                         d! $ on-input $ KeyboardInput :append chunk
-                                        d! $ Op :edit-state cursor $ app.schema/KeyboardState :buffer ([])
-                                      d! $ Op :edit-state cursor $ app.schema/KeyboardState :buffer chunk
+                                        .reset! keyboard-slot d!
+                                      .set! keyboard-slot (app.schema/KeyboardState :buffer chunk) d!
                             <> key
                   respo.core/keyed-> ({})
                     -> ([] "|⌫" |. |. "|⚁")
@@ -101,11 +97,13 @@
                               match key
                                 "|⌫" $ if (empty? buffer)
                                   d! $ on-input $ KeyboardInput :backspace
-                                  d! $ Op :edit-state cursor $ app.schema/KeyboardState :buffer (butlast buffer)
+                                  .set! keyboard-slot
+                                    app.schema/KeyboardState :buffer $ butlast buffer
+                                    , d!
                                 "|⚁" $ request-fullscreen!
                                 _ $ println |TODO
                           <> key
-          :schema $ quote $ Fn (List respo.schema/CoordKey) app.schema/KeyboardState
+          :schema $ quote $ Fn respo.schema/States
             Fn KeyboardInput $ -> Op
             -> respo.schema/Component
             :features :io
@@ -225,6 +223,7 @@
           app.schema :refer $ Op KeyboardInput
           js-ffi.browser :as browser
           js-ffi.shared :as js-shared
+          respo.hooks :refer $ bind-states-value-op use-state
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry
