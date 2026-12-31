@@ -106,7 +106,7 @@
           :schema $ quote $ Fn respo.schema/States
             Fn KeyboardInput $ -> Op
             -> respo.schema/Component
-            :features :io
+            :features :io :state
         'mark-vowel $ %{} 'CodeEntry
           :code $ quote $ defn mark-vowel (vowel tone)
             let
